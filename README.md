@@ -17,24 +17,33 @@ Kairo never places real trades. The MetaTrader connection only reads prices.
 
 ## Install
 
+**[Download Kairo-Setup.exe](https://github.com/damsarachethiyaa-dev/kairo/releases/latest/download/Kairo-Setup.exe)** (Windows 10 or 11) and run it. The installer is not code-signed, so Windows may show a blue warning: choose **More info**, then **Run anyway**.
+
+Gold, silver and Nasdaq charts work straight away. Your drawings, chats and keys are kept in `%APPDATA%\Kairo\data`, so updating or removing Kairo does not delete them.
+
+**Forex (optional):** install MetaTrader 5 and [Python](https://www.python.org) (tick "Add to PATH"), keep MetaTrader open, and run:
+
+```powershell
+python -m pip install MetaTrader5
+```
+
+**AI chat (optional):** click the key button in the chat.
+
+- **Gemini:** paste a key from [Google AI Studio](https://aistudio.google.com/apikey).
+- **Claude:** paste an API key from [Claude Console](https://console.anthropic.com/settings/keys), and have [Claude Code](https://claude.com/claude-code) installed. API use is billed by Anthropic. The installed app does not use a claude.ai sign-in.
+
+### Run from the code
+
 You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```powershell
 git clone https://github.com/damsarachethiyaa-dev/kairo.git
 cd kairo
 npm install
-powershell -ExecutionPolicy Bypass -File tools/install.ps1
+npm start
 ```
 
-The last step builds `desktop\Kairo.exe` and puts a shortcut on your desktop. To only try it in a browser, run `npm start` and open http://localhost:4380.
-
-**Forex (optional):** install MetaTrader 5 and Python, keep MetaTrader open, and run this inside the folder:
-
-```powershell
-python -m pip install --target pylib MetaTrader5
-```
-
-**AI chat (optional):** for Claude, sign in once with `claude auth login` (Claude Code). For Gemini, add your key with the **Keys** button in the chat. Keys stay on your computer in `data/`, which git ignores.
+Then open http://localhost:4380. `npm run dist` builds the installer into `dist/`. For forex from the code, install the MetaTrader5 package the same way as above.
 
 ## Not financial advice
 

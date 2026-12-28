@@ -7,7 +7,7 @@ import { appendFileSync } from 'node:fs';
 let crashes = 0;
 for (const ev of ['uncaughtException', 'unhandledRejection']) process.on(ev, e => {
   if (++crashes > 200) return; // the same fault over and over must not fill the disk
-  try { appendFileSync(new URL('./data/crash.log', import.meta.url), `${new Date().toISOString()} ${ev}: ${e?.stack || e}\n`); } catch {}
+  try { appendFileSync(process.env.KAIRO_DATA ? `${process.env.KAIRO_DATA}/crash.log` : new URL('./data/crash.log', import.meta.url), `${new Date().toISOString()} ${ev}: ${e?.stack || e}\n`); } catch {}
 });
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,7 +30,7 @@ import { allowed, readBody as body, SHAPES, fileName, whole } from './guard.mjs'
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 4380);
-const DATA = path.join(ROOT, 'data');
+const DATA = process.env.KAIRO_DATA || path.join(ROOT, 'data'); // the installed app keeps it in AppData
 const STATE_FILE = path.join(DATA, 'state.json');
 const SHOTS = path.join(DATA, 'shots');
 fs.mkdirSync(SHOTS, { recursive: true });
@@ -542,7 +542,7 @@ const signals = createSignals({
 });
 
 // ---------- auto briefings (scheduler) ----------
-state.desk ||= { auto: true, fired: [] };
+state.desk ||= { auto: !process.env.KAIRO_INSTALLED, fired: [] }; // installed: off, each run costs money on an API key
 state.desk.autoPropose ??= true;   // trade-ready decisions become paper proposals (still need approval)
 state.desk.eventBriefs ??= true;   // run a decision when the market does something important
 // Event-driven decisions: a prime window opens, a playbook signal fires, London breaks the Asia range.

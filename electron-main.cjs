@@ -4,12 +4,18 @@ const { app, BrowserWindow, shell, Tray, Menu, Notification, nativeImage, utilit
 const fs = require('node:fs');
 const path = require('node:path');
 
+app.setName('Kairo');
+// A copy put there by the setup program keeps your data in AppData, so an update or uninstall never takes it away.
+const INSTALLED = app.isPackaged && path.resolve(app.getAppPath()) === __dirname;
+if (INSTALLED) { process.env.KAIRO_INSTALLED = '1'; process.env.KAIRO_DATA = path.join(app.getPath('userData'), 'data'); }
+const DATA = process.env.KAIRO_DATA || path.join(__dirname, 'data');
+try { fs.mkdirSync(DATA, { recursive: true }); } catch {}
+
 // startup timing (data/startup.log)
 const T0 = Date.now(); const T_PROC = Math.round(process.uptime() * 1000);
-const mark = m => { try { require('node:fs').appendFileSync(path.join(__dirname, 'data', 'startup.log'), `${new Date().toISOString()} ${m} +${Date.now() - T0}ms (process age at load ${T_PROC}ms)\n`); } catch {} };
+const mark = m => { try { fs.appendFileSync(path.join(DATA, 'startup.log'), `${new Date().toISOString()} ${m} +${Date.now() - T0}ms (process age at load ${T_PROC}ms)\n`); } catch {} };
 mark('main loaded');
 const AUMID = 'Chethiya.Kairo.Desktop';
-app.setName('Kairo');
 app.setAppUserModelId(AUMID);
 const PRIMARY = app.requestSingleInstanceLock();
 if (!PRIMARY) app.exit(0); // another Kairo is open: it shows its window, this copy must not start a server
@@ -21,7 +27,7 @@ const TRAY_ICON = path.join(__dirname, 'build', 'tray.png');
 // Windows shows notification names/icons from a Start Menu shortcut carrying our app id,
 // and the taskbar groups by it. Keep both shortcuts pointing at the branded Kairo.exe.
 function registerShortcuts() {
-  if (process.platform !== 'win32') return;
+  if (process.platform !== 'win32' || INSTALLED) return; // the setup program makes (and removes) its own
   const exe = process.execPath; // Kairo.exe when launched from desktop\, electron.exe in dev
   if (!/kairo\.exe$/i.test(exe)) return;
   const opts = { target: exe, cwd: path.dirname(exe), icon: ICON, iconIndex: 0, appUserModelId: AUMID, description: 'Kairo: gold and Nasdaq charts with Gemini & Claude' };
@@ -31,7 +37,7 @@ function registerShortcuts() {
 
 function showWin() { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
 
-const clog = m => { try { fs.appendFileSync(path.join(__dirname, 'data', 'crash.log'), `${new Date().toISOString()} ${m}\n`); } catch {} };
+const clog = m => { try { fs.appendFileSync(path.join(DATA, 'crash.log'), `${new Date().toISOString()} ${m}\n`); } catch {} };
 // The server (prices, analysis, AI, alerts) runs in its own process: when it calculates, the window and the mouse stay free.
 let brain = null, brainStarts = [];
 function showNote(n) {

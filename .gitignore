@@ -7,3 +7,4 @@ desktop-old/
 pylib/
 *.log
 __pycache__/
+dist/

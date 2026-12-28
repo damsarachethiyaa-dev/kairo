@@ -478,10 +478,13 @@ function fill(v, m, writing) {
 }
 function renderHistory(m) { const v = newView(m); fill(v, m); finish(v, m); }
 const bare = t => String(t || '').replace(/\s+/g, '');
+let installedCopy = false; // the setup program's version: Claude by API key only
+const aiStatusInstalled = () => installedCopy;
 function authCard(provider = 'claude') {
   if (provider === 'gemini') {
     return `<div class="auth"><b>Add a Gemini API key</b>Get a key from <a class="mdl" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> and paste it here (saved only on this computer in <code>data/secrets.json</code>):<input type="password" placeholder="Paste Gemini API key (AIza…)"><button class="btn">Save Gemini key</button></div>`;
   }
+  if (aiStatusInstalled()) return `<div class="auth"><b>Add your Anthropic API key</b>Get one from <a class="mdl" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Claude Console</a> and paste it here (saved only on this computer). Claude also needs <a class="mdl" href="https://claude.com/claude-code" target="_blank" rel="noopener">Claude Code</a> installed.<input type="password" placeholder="Paste API key (sk-ant-…)"><button class="btn">Save key</button></div>`;
   return `<div class="auth"><b>Claude needs you to sign in</b>Open a terminal and run <code>claude auth login</code>, sign in, then send your message again.<br>Or run <code>claude setup-token</code> and paste the token here (stored only on this computer):<input type="password" placeholder="Paste token"><button class="btn">Save token</button></div>`;
 }
 function bindAuth(node, provider = 'claude') {
@@ -491,6 +494,7 @@ function bindAuth(node, provider = 'claude') {
     const payload = provider === 'gemini'
       ? { geminiApiKey: val }
       : (val.startsWith('sk-ant-api') ? { apiKey: val } : { oauthToken: val });
+    if (payload.oauthToken && installedCopy) { inp.value = ''; inp.placeholder = 'That is not an API key: it starts with sk-ant-api'; return; }
     await fetch('/api/chat/secrets', { method: 'POST', body: JSON.stringify(payload) });
     node.querySelector('.auth').innerHTML = '<b>Saved.</b>Send your message again.';
     ctx.onStatus?.();
@@ -592,6 +596,7 @@ export function chatEvent(e) {
 function autosize() { const t = $('#chatInput'); if (t.offsetParent) { t.style.height = 'auto'; t.style.height = Math.max(21, Math.min(180, t.scrollHeight)) + 'px'; } sendButton(); }
 
 export async function initChat(c) {
+  fetch('/api/chat/status').then(r => r.json()).then(s => { installedCopy = !!s.installed; }).catch(() => {});
   ctx = c; window.kairoSend = text => send(text);
   const t = $('#chatInput');
   const q = el('div', '', '<em>Next</em><span></span><button type="button" title="Remove">×</button>'); q.id = 'chatQueue';

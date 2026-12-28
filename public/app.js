@@ -1994,6 +1994,7 @@ async function openKeysMenu(anchor) {
       const inp = box.querySelector('input');
       box.querySelector('.btn:not(.clr)').onclick = async () => {
         const val = inp.value.trim(); if (!val) return;
+        if (keyName === 'claude' && st?.installed && !val.startsWith('sk-ant-api')) return toast('Key not saved', 'This version takes an Anthropic API key. It starts with sk-ant-api.');
         const body = keyName === 'claude' ? (val.startsWith('sk-ant-api') ? { apiKey: val } : { oauthToken: val }) : { [keyName]: val };
         if (!await said('Key not saved', post('/api/chat/secrets', body))) return;
         toast('Saved', `Your ${label} key stays on this computer.`); closeMenu(); refreshAiStatus();
@@ -2006,7 +2007,8 @@ async function openKeysMenu(anchor) {
       return box;
     };
     m.append(mkRow('Gemini', gemOk, 'Used for Gemini Helium, Carbon, Neon & Flash Lite. Get a key at Google AI Studio.', 'geminiApiKey', 'AIza…'));
-    m.append(mkRow('Claude', clOk, 'Optional if Claude Code is already signed in (`claude auth login`).', 'claude', 'API key or OAuth token'));
+    m.append(st?.installed ? mkRow('Claude', clOk, 'Needs an API key from Claude Console, and Claude Code installed on this computer.', 'claude', 'sk-ant-api…')
+      : mkRow('Claude', clOk, 'Optional if Claude Code is already signed in (`claude auth login`).', 'claude', 'API key or OAuth token'));
     const foot = el('div', 'kb-foot', '<a class="mdl" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get Gemini API key ↗</a>');
     m.append(foot);
   });

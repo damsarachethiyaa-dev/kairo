@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { marketOf } from './public/lib/analysis.js';
 import { query, tool, createSdkMcpServer } from '@anthropic-ai/claude-agent-sdk';
+import { claudeAccess } from './claude-access.mjs';
 import {
   MODEL_CATALOG,
   READ_ONLY_TOOL_NAMES,
@@ -88,9 +89,10 @@ export function createAgent({ dataDir, runCmd, broadcast, getState }) {
     return {
       model: meta.model,
       effort: meta.effort,
+      installed: !!process.env.KAIRO_INSTALLED,
       providers: {
         gemini: { configured: !!getGeminiKey(sec), hasApiKey: !!sec.geminiApiKey, envKey: !!(process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY) },
-        claude: { configured: !!(sec.oauthToken || sec.apiKey || process.env.ANTHROPIC_API_KEY || process.env.CLAUDE_CODE_OAUTH_TOKEN), hasToken: !!sec.oauthToken, hasApiKey: !!sec.apiKey },
+        claude: { configured: !!(sec.apiKey || process.env.ANTHROPIC_API_KEY || (!process.env.KAIRO_INSTALLED && (sec.oauthToken || process.env.CLAUDE_CODE_OAUTH_TOKEN))), hasToken: !!sec.oauthToken, hasApiKey: !!sec.apiKey },
       },
     };
   }
@@ -163,9 +165,7 @@ export function createAgent({ dataDir, runCmd, broadcast, getState }) {
           short,
         }));
       } else {
-        const env = { ...process.env, CLAUDE_AGENT_SDK_CLIENT_APP: 'kairo/2.3' };
-        if (sec.oauthToken) env.CLAUDE_CODE_OAUTH_TOKEN = sec.oauthToken;
-        if (sec.apiKey) env.ANTHROPIC_API_KEY = sec.apiKey;
+        const access = claudeAccess(sec);
         const ask = (resume, prompt) => query({
           prompt,
           options: {
@@ -182,7 +182,7 @@ export function createAgent({ dataDir, runCmd, broadcast, getState }) {
             thinking: { type: 'adaptive', display: 'summarized' },
             cwd: dataDir,
             abortController,
-            env,
+            ...access,
             maxTurns: 60,
           },
         });
@@ -237,7 +237,7 @@ export function createAgent({ dataDir, runCmd, broadcast, getState }) {
         if (isGeminiAuthError(e)) { msg.authError = true; msg.authProvider = 'gemini'; }
       } else {
         msg.error = plainError(e.message || e);
-        if (/authenticat|log ?in|sign in|OAuth|401/i.test(String(e.message || e))) { msg.authError = true; msg.authProvider = 'claude'; }
+        if (e.auth || /authenticat|log ?in|sign in|OAuth|401/i.test(String(e.message || e))) { msg.authError = true; msg.authProvider = 'claude'; }
       }
     } finally {
       clearInterval(keep);
@@ -255,9 +255,7 @@ export function createAgent({ dataDir, runCmd, broadcast, getState }) {
   // ---------- second opinion on a live alert: Claude, no tools, only the measured facts ----------
   async function review(facts) {
     let spec = getModelSpec(chat.model); if (spec.provider === 'gemini') spec = getModelSpec('opus');
-    const sec = readSecrets(), env = { ...process.env, CLAUDE_AGENT_SDK_CLIENT_APP: 'kairo/2.3' };
-    if (sec.oauthToken) env.CLAUDE_CODE_OAUTH_TOKEN = sec.oauthToken;
-    if (sec.apiKey) env.ANTHROPIC_API_KEY = sec.apiKey;
+    const access = claudeAccess(readSecrets());
     const abortController = new AbortController(), timer = setTimeout(() => abortController.abort(), 90000);
     let out = '';
     try {
@@ -265,7 +263,7 @@ export function createAgent({ dataDir, runCmd, broadcast, getState }) {
         prompt: 'A rule-based day-trading signal just fired. Give your second opinion.\n' + JSON.stringify(facts),
         options: {
           systemPrompt: 'You review forex and gold day-trading signals. Use only the facts given; never invent prices, news or patterns. You cannot predict the market and must not promise anything. Weigh: trend on higher timeframes against the direction, room left in the day range, spread against the stop size, nearby high-impact news, levels in the way, and how this setup did before. Answer with ONLY a JSON object: {"verdict":"take"|"caution"|"skip","reason":"at most 25 plain words naming the strongest fact"}',
-          tools: [], settingSources: [], maxTurns: 1, model: spec.model, effort: 'medium', thinking: { type: 'adaptive' }, cwd: dataDir, abortController, env,
+          tools: [], settingSources: [], maxTurns: 1, model: spec.model, effort: 'medium', thinking: { type: 'adaptive' }, cwd: dataDir, abortController, ...access,
         },
       })) if (m.type === 'result') { if (m.is_error) throw new Error(m.result || m.subtype); out = m.result || ''; }
     } finally { clearTimeout(timer); }
@@ -308,9 +306,7 @@ Write for a student who reads this in five seconds: plain words, no jargon chain
           apiKey: getGeminiKey(sec),
         });
       } else {
-        const env = { ...process.env, CLAUDE_AGENT_SDK_CLIENT_APP: 'kairo/2.3' };
-        if (sec.oauthToken) env.CLAUDE_CODE_OAUTH_TOKEN = sec.oauthToken;
-        if (sec.apiKey) env.ANTHROPIC_API_KEY = sec.apiKey;
+        const access = claudeAccess(sec);
         for await (const m of query({
           prompt,
           options: {
@@ -324,7 +320,7 @@ Write for a student who reads this in five seconds: plain words, no jargon chain
             effort: spec.effort || 'high',
             thinking: { type: 'adaptive' },
             cwd: dataDir,
-            env,
+            ...access,
             maxTurns: 30,
           },
         })) {
