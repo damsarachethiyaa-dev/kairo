@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kairo</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/vscode.css">
+<link rel="stylesheet" href="/tv.css">
+<link rel="stylesheet" href="/chat.css">
+<link rel="stylesheet" href="/agy.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="brand"><svg viewBox="0 0 32 32" width="18" height="18"><path d="M5 23 13 13l5 5 9-12" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Kairo <em class="ver"></em></span></div>
+    <div class="sep"></div>
+    <button id="symBtn" class="sym nodrag" title="Symbol search"><svg viewBox="0 0 20 20" width="14"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.6"/></svg><span id="symName">XAUUSDT</span></button>
+    <div class="sep"></div>
+    <div id="tfs" class="seg nodrag"></div>
+    <div class="sep"></div>
+    <button class="tbtn icon nodrag" id="typeBtn" title="Chart type"></button>
+    <button class="tbtn nodrag" id="indBtn" title="Indicators"><svg viewBox="0 0 20 20" width="15"><path d="M2 15c3-1 4-9 7-9s3 6 6 6 3-4 3-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Indicators</span></button>
+    <button class="tbtn nodrag" id="smcBtn" title="Smart money overlays"><svg viewBox="0 0 20 20" width="15"><rect x="3" y="4" width="14" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="12" width="9" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Smart Money</span></button>
+    <div class="sep"></div>
+    <button class="tbtn icon nodrag" id="alertBtn" title="Add alert at a price"><svg viewBox="0 0 20 20" width="15"><path d="M5 14V9a5 5 0 0 1 10 0v5l1.5 1.5h-13zM8 17.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+    <button class="tbtn nodrag" id="replayBtn" title="Bar replay"><svg viewBox="0 0 20 20" width="15"><path d="M4 4v12M8 5l8 5-8 5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Replay</span></button>
+    <button class="tbtn icon nodrag" id="undoBtn" title="Undo (Ctrl+Z)"><svg viewBox="0 0 20 20" width="15"><path d="M7 5 3 9l4 4M3 9h9a5 5 0 0 1 0 10h-2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="tbtn icon nodrag" id="redoBtn" title="Redo (Ctrl+Y)"><svg viewBox="0 0 20 20" width="15"><path d="m13 5 4 4-4 4m4-4H8a5 5 0 0 0 0 10h2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="tbtn icon nodrag" id="shotBtn" title="Save snapshot"><svg viewBox="0 0 20 20" width="15"><path d="M3 6h3l1.5-2h5L14 6h3v10H3z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="11" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+    <div class="grow"></div>
+    <button class="tbtn icon nodrag bell" id="bellBtn" title="Notifications"><svg viewBox="0 0 20 20" width="16"><path d="M5 14V9a5 5 0 0 1 10 0v5l1.5 1.5h-13zM8 17.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="badge" id="bellBadge"></span></button>
+    <div class="quote">
+      <div class="q"><span id="ql" class="ql">Gold</span><span id="px" class="qv">—</span><span id="chg" class="qc"></span></div>
+      <div id="mkt" class="mkt"><span class="mk-dot"></span>…</div>
+      <div id="conn" class="conn" title="Live feed"></div>
+    </div>
+  </header>
+
+  <aside id="tools"></aside>
+
+  <main id="chartWrap">
+    <div id="watermark"></div>
+    <div id="chart"></div>
+    <div id="loadLine"><i></i></div>
+    <canvas id="overlay"></canvas>
+    <div id="noFeed" role="status"><b></b><p></p><button type="button">Open MetaTrader 5</button></div>
+    <div id="chartHud">
+      <button id="hudBtn" title="Show or hide (H)"><svg viewBox="0 0 20 20"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.4"/></svg></button>
+      <div id="legend"></div>
+      <div id="readBar"></div>
+      <div id="tvOrderBar" class="tv-ob">
+        <button class="tv-sell" id="tvSell" title="Sell at market (opens paper ticket)"><small>SELL</small><b id="tvBid">—</b></button>
+        <span class="tv-sp" id="tvSpread">—</span>
+        <button class="tv-buy" id="tvBuy" title="Buy at market (opens paper ticket)"><small>BUY</small><b id="tvAsk">—</b></button>
+      </div>
+    </div>
+    <div id="hint"></div>
+    <div id="toast"></div>
+    <div id="replayBar" class="floatbar">
+      <span class="rb-l">Replay</span>
+      <button data-r="back" title="Step back (←)"><svg viewBox="0 0 20 20"><path d="M14 5 7 10l7 5zM5 5v10"/></svg></button>
+      <button data-r="play" title="Play / pause (Space)"><svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"/></svg></button>
+      <button data-r="fwd" title="Step forward (→)"><svg viewBox="0 0 20 20"><path d="m6 5 7 5-7 5zM15 5v10"/></svg></button>
+      <select id="replaySpeed"><option value="1000">1×</option><option value="400" selected>3×</option><option value="150">10×</option><option value="50">30×</option></select>
+      <button data-r="exit" title="Exit replay">Exit</button>
+    </div>
+  </main>
+
+  <footer id="bottom">
+    <div id="ranges" class="seg"></div>
+    <div class="sep"></div>
+    <button class="bbtn" id="gotoBtn">Go to…</button>
+    <button class="bbtn" id="fitBtn" title="Fit all loaded bars">Fit</button>
+    <div class="grow"></div>
+    <span id="clock" class="clock"></span>
+    <div class="sep"></div>
+    <button class="bbtn" id="pctBtn" title="Percentage scale">%</button>
+    <button class="bbtn" id="logBtn" title="Logarithmic scale">log</button>
+    <button class="bbtn on" id="autoBtn" title="Auto price scale">auto</button>
+    <button class="bbtn" id="expandBtn" title="Maximize / restore chart">⤢</button>
+  </footer>
+
+  <section id="panel">
+    <div id="resizer"></div>
+    <div class="ph"><span id="panelTitle"></span><div class="grow"></div><div id="panelActions"></div></div>
+
+    <div id="p-chat" class="pane chat">
+      <div id="chatLog"></div>
+      <div id="chatFollow"></div>
+      <div id="chatInputWrap">
+        <div id="chatBox">
+          <textarea id="chatInput" rows="1" placeholder="Ask anything about the chart"></textarea>
+          <div class="cb-row">
+            <button id="modelBtn" type="button" title="Model"></button>
+            <div class="grow"></div>
+            <button id="chatSend" class="send" title="Send (Enter)"><svg viewBox="0 0 20 20" width="15"><path d="M10 16V4m0 0-5 5m5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="p-watch" class="pane">
+      <div class="row"><input id="wlAdd" placeholder="Add a market, e.g. EURJPY" spellcheck="false" aria-label="Add a market"></div>
+      <div class="wl-h"><span>Market</span><span>Price and change today</span></div>
+      <div id="wlList"></div>
+    </div>
+    <div id="p-trade" class="pane">
+      <div class="acct" id="acct"></div>
+      <div class="ticket">
+        <div class="tk-live" id="tkLive"><span id="tkSym">XAUUSD</span><b id="tkPx">—</b><small id="tkSpread"></small></div>
+        <div class="tk-side"><button class="buy on" data-side="buy">Buy</button><button class="sell" data-side="sell">Sell</button></div>
+        <div class="tk-grid">
+          <label>Lots<input id="tkLots" type="number" step="0.01" min="0.01" value="0.05"></label>
+          <label>Stop<input id="tkSl" type="number" step="any" placeholder="price"></label>
+          <label>Target<input id="tkTp" type="number" step="any" placeholder="price"></label>
+        </div>
+        <div class="tk-risk tk-unit" id="tkUnit" hidden><span>Stop and target in</span><button data-u="pips">pips</button><button data-u="price">price</button></div>
+        <div class="tk-risk" id="tkRisk"><span>Risk</span><button data-r="0.5">0.5%</button><button data-r="1">1%</button><button data-r="2">2%</button></div>
+        <div class="tk-info" id="tkInfo"></div>
+        <button class="btn tk-go" id="tkGo">Place buy</button>
+      </div>
+      <div class="h">Open positions</div><div id="posList"></div>
+      <div class="h">Waiting for your approval</div><div id="propList"></div>
+      <div class="h">History</div><div id="histList"></div>
+      <div class="row" style="margin-top:12px"><button class="btn ghost" id="paperReset">Reset account</button></div>
+    </div>
+    <div id="p-backtest" class="pane"></div>
+    <div id="p-analysis" class="pane"></div>
+    <div id="p-scan" class="pane">
+      <div class="row"><button class="btn" id="scanBtn">Scan all timeframes</button><label class="chk"><input type="checkbox" id="scanWatch"> all my markets</label></div>
+      <div id="scanOut"><div class="empty">Checks trend, place in the range and RSI on 5m, 15m, 1h, 4h and 1D at once. Click a row to open that timeframe.</div></div>
+    </div>
+    <div id="p-alerts" class="pane">
+      <form id="alForm" class="al-form"><select id="alCond" aria-label="When"><option value="cross">Price reaches</option><option value="above">Price rises above</option><option value="below">Price falls below</option></select><input id="alPrice" placeholder="Price" inputmode="decimal" autocomplete="off" aria-label="Price"><button class="btn" id="alAdd">Add alert</button></form>
+      <div id="alertList"></div>
+    </div>
+    <div id="p-objects" class="pane">
+      <div class="row"><button class="btn ghost" id="clrMine">Clear mine</button><button class="btn ghost" id="clrClaude">Clear the AI's</button></div>
+      <div id="objList"></div>
+    </div>
+  </section>
+
+  <nav id="rail"></nav>
+</div>
+<div id="menu" class="menu"></div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+/* TradingView look: white chart, black bars */
+body.tvw #chartWrap { background: #fff; }
+body.tvw #watermark { color: rgba(0,0,0,.03); }
+body.tvw #legend .lg-row { background: rgba(255,255,255,.88); }
+body.tvw .lg-sym, body.tvw .lg-v, body.tvw .lg-ind b { color: #131722; }
+body.tvw .lg-sym em, body.tvw .lg-k, body.tvw .lg-ind, body.tvw #hudBtn { color: #6a6d78; }
+body.tvw #hudBtn:hover { color: #131722; }
+body.tvw .lg-tf, body.tvw .lg-chip { background: #fff; border-color: #e0e3eb; color: #5d606b; }
+body.tvw .lg-chip.gold { color: #8a6d1f; border-color: #e3d2a6; }
+body.tvw .lg-ind:hover { background: #f0f3fa; }
+body.tvw .rb, body.tvw .rb-x { background: #fff; border-color: #e0e3eb; color: #131722; }
+body.tvw .rb:hover { border-color: #b2b5be; }
+body.tvw .rb-x p, body.tvw .rb-t b { color: #2a2e39; }
+body.tvw .rb-x p span, body.tvw .rb span, body.tvw .rb-t { color: #6a6d78; }
+body.tvw .rb-a button { background: #f0f3fa; border-color: #e0e3eb; color: #131722; }
+body.tv .tv-ob { background: none; border: 0; box-shadow: none; backdrop-filter: none; overflow: visible; }
+body.tvw .tv-ob button { border: 1px solid; border-radius: 6px; background: #fff; }
+body.tvw .tv-sell { color: #f23645; border-color: #f23645 !important; }
+body.tvw .tv-buy { color: #2962ff; border-color: #2962ff !important; }
+body.tvw .tv-sell:hover { background: #fdecee; } body.tvw .tv-buy:hover { background: #e9efff; }
+body.tvw .tv-sp { border: 0; color: #6a6d78; }
+body.tvw #loadLine i { background: linear-gradient(90deg, transparent, #131722, transparent); }
+
+/* left drawing bar */
+#tools svg.tvi, .menu .mi svg.ti.tvi { width: 26px; height: 26px; stroke-width: 1.2; fill: none; stroke: currentColor; }
+.menu .mi svg.ti.tvi { width: 22px; height: 22px; }
+body.tv #tools .tb > button:not(.more) { width: 38px; height: 36px; border-radius: 6px; color: #d1d4dc; }
+body.tv #tools .tb > button.on { background: #2a2e39; color: #fff; }
+body.tv #tools, body.tv #rail { background: #000; }
+
+/* floating bars */
+.tvbar { position: absolute; z-index: 6; display: flex; align-items: center; gap: 1px; padding: 3px 6px 3px 2px; background: var(--g1e,#1e1e1e); border: 1px solid var(--g2a,#2a2a2a); border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.28); user-select: none; max-width: calc(100% - 8px); }
+.tvbar button { min-width: 30px; height: 30px; border: 0; border-radius: 5px; background: none; color: #d1d4dc; cursor: pointer; display: grid; place-items: center; font: 600 12px var(--ui); padding: 0 3px; }
+.tvbar button:hover { background: var(--g33,#333); } .tvbar button.on { background: #2962ff; color: #fff; }
+.tvbar svg.tvi { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.tvb-grip { cursor: grab; color: #6a6d78; padding: 0 4px; touch-action: none; display: grid; }
+.tvb-n { font: 600 11.5px var(--ui); color: #d1d4dc; margin: 0 6px 0 2px; white-space: nowrap; }
+.tvbar .tvb-c { min-width: 22px; } .tvb-c i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--g66,#666); }
+.tvbar .tvb-c.on { background: var(--g33,#333); } .tvb-c.on i { box-shadow: 0 0 0 2px #fff; }
+.tvbar[hidden] { display: none; }
+
+/* one toolbar row, in TradingView's order */
+body.tv.vsc .vpath { display: none; }
+body.tv.vsc .vacts { display: flex; align-items: center; gap: 2px; }
+body.tv.vsc .vacts #indBtn span, body.tv.vsc .vacts #replayBtn span { display: inline; }
+body.tv.vsc #alertBtn::after { content: "Alert"; font-size: 12px; margin-left: 4px; }
+body.tv .tvsepv { width: 1px; height: 18px; background: var(--g2a,#2a2a2a); margin: 0 6px; flex: none; }
+
+/* zoom and move buttons over the chart */
+.navbar{position:absolute;left:calc(50% - 36px);transform:translateX(-50%) translateY(4px);bottom:calc(var(--axis,28px) + 12px);z-index:6;display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity .16s,transform .16s}
+.navbar.on,.navbar:focus-within{opacity:1;pointer-events:auto;transform:translateX(-50%)}
+.navbar button,.tolatest button{display:grid;place-items:center;width:30px;height:28px;border:0;border-radius:6px;background:var(--g1c,#1c1c1c);color:var(--gd0,#d0d0d0);cursor:pointer}
+.navbar button:hover,.tolatest button:hover{background:var(--g2c,#2c2c2c);color:#fff}
+.tolatest{position:absolute;right:calc(var(--price,72px) + 10px);bottom:calc(var(--axis,28px) + 12px);z-index:6}
+.tolatest[hidden]{display:none}
+body.tvw .navbar button,body.tvw .tolatest button{background:#fff;color:#131722;box-shadow:0 1px 5px rgba(19,23,34,.22)}
+body.tvw .navbar button:hover,body.tvw .tolatest button:hover{background:#f0f3fa;color:#131722}

@@ -1,0 +1,9 @@
+# your own data: drawings, chats, paper account, keys
+data/
+# installed or built on your computer
+node_modules/
+desktop/
+desktop-old/
+pylib/
+*.log
+__pycache__/
